@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PrintPOS - Printing Business POS</title>
+<style>
+:root{--blue:#247fc0;--teal:#1699aa;--ink:#172536;--muted:#718096;--bg:#f5f6fc}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--ink)}
+header{height:78px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:12px 22px;box-shadow:0 2px 8px #17253612;position:sticky;top:0;z-index:5}
+.brand{display:flex;align-items:center;gap:12px;font-size:30px;font-weight:800;letter-spacing:-1px}.printer{font-size:38px}.brand .print{color:#18345d}.brand .pos{color:#d49b18}.tag{display:block;font-size:9px;letter-spacing:3px;text-align:center;color:#555;font-weight:600}
+.header-actions{display:flex;gap:18px}.header-actions button{border:0;background:none;font-size:25px;cursor:pointer;color:#1b2938}
+main{max-width:1100px;margin:auto;padding:24px 22px 110px}.welcome{font-size:28px;font-weight:700;margin:8px 0 22px}.welcome small{display:block;font-size:17px;font-weight:400;color:#82909e;margin-top:12px}
+.metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.metric{min-height:132px;border-radius:24px;padding:20px;color:white;box-shadow:0 5px 12px #15223820;display:flex;flex-direction:column;justify-content:center}
+.metric .ico{font-size:24px;margin-bottom:10px}.metric strong{font-size:27px;letter-spacing:.2px}.metric span:last-child{font-size:16px;opacity:.83;margin-top:7px}
+.blue{background:linear-gradient(120deg,#2163a7,#258fd0)}.cyan{background:linear-gradient(120deg,#087f8e,#24a8bc)}.green{background:linear-gradient(120deg,#287b4c,#54b76e)}.purple{background:linear-gradient(120deg,#71338f,#a14eb6)}.orange{background:linear-gradient(120deg,#b96a16,#ed972d)}.teal{background:linear-gradient(120deg,#008b83,#2bb99d)}.pink{background:linear-gradient(120deg,#a72e51,#e34c77)}.coral{background:linear-gradient(120deg,#b84c3e,#e66f5e)}
+.panel{background:#fff;border-radius:22px;padding:20px;margin-top:22px;box-shadow:0 4px 15px #1522380c}.panel h2{font-size:20px;margin:0 0 14px}.panel p{color:var(--muted)}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;display:grid;grid-template-columns:repeat(5,1fr);padding:8px 5px max(8px,env(safe-area-inset-bottom));box-shadow:0 -4px 16px #17253612;z-index:10}
+.nav-item{border:0;background:transparent;color:#737b86;padding:8px 2px;border-radius:16px;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:12px;font-weight:600;cursor:pointer}
+.nav-item .nav-icon{font-size:25px}.nav-item.active{background:#e9f3fc;color:#176aa7}
+.page{display:none}.page.active{display:block}
+.action{border:0;background:#1976b9;color:#fff;padding:11px 16px;border-radius:10px;font-weight:700;cursor:pointer}
+input,select{width:100%;padding:12px;border:1px solid #d7dee7;border-radius:9px;margin:6px 0 14px;font-size:15px}
+label{font-size:14px;font-weight:600}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 8px;border-bottom:1px solid #edf0f4;font-size:14px}
+.status{background:#fff0d6;color:#925d0b;border-radius:20px;padding:5px 9px;font-size:12px}
+@media(max-width:520px){header{height:72px;padding:10px 15px}.brand{font-size:25px}.printer{font-size:32px}main{padding:20px 15px 105px}.welcome{font-size:25px}.metrics{gap:12px}.metric{min-height:124px;padding:15px;border-radius:21px}.metric strong{font-size:22px}.metric span:last-child{font-size:14px}.metric .ico{font-size:21px}.form-grid{grid-template-columns:1fr}}
+</style>
+
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#247fc0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="icon" href="icons/icon-192.png">
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(console.error);
+  });
+}
+</script>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="printer">🖨️</span><div><span class="print">Print</span><span class="pos">POS</span><span class="tag">PRINTING BUSINESS POS</span></div></div>
+  <div class="header-actions"><button title="Refresh" onclick="render()">⟳</button><button title="Sign out" onclick="alert('Connect a login system to enable sign out.')">⇥</button></div>
+</header>
+<main>
+<section id="home" class="page active">
+  <div class="welcome">Good day, System Administrator<small>Here is your business overview.</small></div>
+  <div class="metrics">
+    <div class="metric blue"><span class="ico">▣</span><strong id="todaySales">₱1,430.00</strong><span>Today's Sales</span></div>
+    <div class="metric cyan"><span class="ico">▦</span><strong id="monthSales">₱1,430.00</strong><span>Monthly Sales</span></div>
+    <div class="metric green"><span class="ico">▣</span><strong id="yearSales">₱1,430.00</strong><span>Yearly Sales</span></div>
+    <div class="metric purple"><span class="ico">▣</span><strong>₱0.00</strong><span>Total Credit</span></div>
+    <div class="metric orange"><span class="ico">▧</span><strong>₱0.00</strong><span>Total Due</span></div>
+    <div class="metric orange"><span class="ico">▣</span><strong id="pendingCount">2</strong><span>Pending Jobs</span></div>
+    <div class="metric teal"><span class="ico">☑</span><strong>0</strong><span>Low Stock Items</span></div>
+    <div class="metric pink"><span class="ico">▣</span><strong>₱420.00</strong><span>Job Collections Today</span></div>
+    <div class="metric coral"><span class="ico">↗</span><strong>₱0.00</strong><span>Expenses This Month</span></div>
+    <div class="metric green"><span class="ico">⌁</span><strong>₱1,970.00</strong><span>Net Profit This Week</span></div>
+  </div>
+  <div class="panel"><h2>Business Overview</h2><p>Your sales, jobs, and inventory summary will appear here.</p></div>
+</section>
+
+<section id="pos" class="page">
+  <div class="welcome">Point of Sale<small>Record a new customer transaction.</small></div>
+  <div class="panel">
+    <h2>New Sale</h2>
+    <label>Customer name</label><input id="customer" placeholder="Enter customer name">
+    <label>Product / Service</label><input id="product" placeholder="e.g. Photocopy, tarpaulin, printing">
+    <div class="form-grid"><div><label>Quantity</label><input id="qty" type="number" min="1" value="1"></div><div><label>Price (₱)</label><input id="price" type="number" min="0" step=".01" placeholder="0.00"></div></div>
+    <button class="action" onclick="addSale()">Save Sale</button>
+  </div>
+  <div class="panel"><h2>Recent Sales</h2><div id="salesList">No transactions yet.</div></div>
+</section>
+
+<section id="jobs" class="page">
+  <div class="welcome">Job Management<small>Track printing orders and job status.</small></div>
+  <div class="panel"><h2>Add New Job</h2>
+    <label>Customer name</label><input id="jobCustomer" placeholder="Customer name">
+    <label>Job description</label><input id="jobDescription" placeholder="e.g.  tarpaulin, invitations">
+    <button class="action" onclick="addJob()">Add Job</button>
+  </div>
+  <div class="panel"><h2>Job List</h2><div id="jobsList">No jobs added yet.</div></div>
+</section>
+
+<section id="stock" class="page">
+  <div class="welcome">Inventory / Stock<small>Manage your printing materials and supplies.</small></div>
+  <div class="panel"><h2>Add Stock Item</h2>
+    <label>Item name</label><input id="stockName" placeholder="e.g. A4 bond paper">
+    <div class="form-grid"><div><label>Quantity</label><input id="stockQty" type="number" min="0" value="1"></div><div><label>Unit</label><input id="stockUnit" placeholder="ream, piece, bottle"></div></div>
+    <button class="action" onclick="addStock()">Add Item</button>
+  </div>
+  <div class="panel"><h2>Stock List</h2><div id="stockList">No stock items yet.</div></div>
+</section>
+
+<section id="more" class="page">
+  <div class="welcome">More Options<small>Other business tools and settings.</small></div>
+  <div class="panel"><h2>Business Settings</h2><p>Business name: PrintPOS</p><p>Account: System Administrator</p><button class="action" onclick="alert('Settings can be connected to a backend database.')">Settings</button></div>
+  <div class="panel"><h2>Reports</h2><p>Sales and job reports can be added here.</p></div>
+</section>
+</main>
+
+<nav class="bottom-nav">
+  <button class="nav-item active" data-page="home" onclick="showPage('home',this)"><span class="nav-icon">⌂</span>HOME</button>
+  <button class="nav-item" data-page="pos" onclick="showPage('pos',this)"><span class="nav-icon">▤</span>POS</button>
+  <button class="nav-item" data-page="jobs" onclick="showPage('jobs',this)"><span class="nav-icon">▣</span>JOBS</button>
+  <button class="nav-item" data-page="stock" onclick="showPage('stock',this)"><span class="nav-icon">▱</span>STOCK</button>
+  <button class="nav-item" data-page="more" onclick="showPage('more',this)"><span class="nav-icon">▦</span>MORE</button>
+</nav>
+<script>
+let sales=[], jobs=[{customer:"Sample Customer",description:"Sample printing order",status:"Pending"},{customer:"Sample Customer",description:"Sample photocopy order",status:"Pending"}], stock=[];
+function money(n){return "₱"+Number(n).toLocaleString("en-PH",{minimumFractionDigits:2,maximumFractionDigits:2})}
+function showPage(id,button){document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));document.getElementById(id).classList.add("active");document.querySelectorAll(".nav-item").forEach(b=>b.classList.remove("active"));button.classList.add("active")}
+function render(){
+ const total=sales.reduce((s,x)=>s+x.total,0);
+ document.getElementById("todaySales").textContent=money(1430+total);
+ document.getElementById("monthSales").textContent=money(1430+total);
+ document.getElementById("yearSales").textContent=money(1430+total);
+ document.getElementById("pendingCount").textContent=jobs.filter(j=>j.status==="Pending").length;
+ document.getElementById("salesList").innerHTML=sales.length?sales.map(s=>`<p>${s.customer} — ${s.product} × ${s.qty} <b>${money(s.total)}</b></p>`).join(""):"No transactions yet.";
+ document.getElementById("jobsList").innerHTML=jobs.length?jobs.map((j,i)=>`<p><b>${j.customer}</b> — ${j.description} <span class="status">${j.status}</span> <button onclick="completeJob(${i})">Complete</button></p>`).join(""):"No jobs added yet.";
+ document.getElementById("stockList").innerHTML=stock.length?stock.map(s=>`<p>${s.name} — ${s.qty} ${s.unit}</p>`).join(""):"No stock items yet.";
+}
+function addSale(){let customer=document.getElementById("customer").value.trim(),product=document.getElementById("product").value.trim(),qty=Number(document.getElementById("qty").value),price=Number(document.getElementById("price").value);if(!customer||!product||qty<1||price<0||!Number.isFinite(price)){alert("Please complete all sale details.");return}sales.push({customer,product,qty,total:qty*price});render();document.getElementById("customer").value="";document.getElementById("product").value="";document.getElementById("price").value="";alert("Sale added to this demo session.");}
+function addJob(){let customer=document.getElementById("jobCustomer").value.trim(),description=document.getElementById("jobDescription").value.trim();if(!customer||!description){alert("Enter customer and job description.");return}jobs.push({customer,description,status:"Pending"});document.getElementById("jobCustomer").value="";document.getElementById("jobDescription").value="";render()}
+function completeJob(i){jobs[i].status="Completed";render()}
+function addStock(){let name=document.getElementById("stockName").value.trim(),qty=Number(document.getElementById("stockQty").value),unit=document.getElementById("stockUnit").value.trim();if(!name||!unit||qty<0){alert("Please complete the stock details.");return}stock.push({name,qty,unit});document.getElementById("stockName").value="";document.getElementById("stockUnit").value="";render()}
+render();
+</script>
+</body>
+</html>
