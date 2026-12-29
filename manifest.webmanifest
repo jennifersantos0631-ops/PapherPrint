@@ -1,7 +1,7 @@
 {
   "id": "./",
-  "name": "PrintPOS - Printing Business POS",
-  "short_name": "PrintPOS",
+  "name": "Papher Print",
+  "short_name": "Papher Print",
   "description": "Printing business point of sale dashboard",
   "start_url": "./",
   "scope": "./",
